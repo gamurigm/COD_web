@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import styles from "./page.module.css";
+import { supabase } from "@/lib/supabase";
+import { FormEvent } from "react";
 
 export default function Home() {
   const [timeLeft, setTimeLeft] = useState({
@@ -11,6 +13,32 @@ export default function Home() {
     minutes: 0,
     seconds: 0
   });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({ full_name: '', cedula: '', mail: '' });
+  const [status, setStatus] = useState({ loading: false, message: '', type: '' });
+
+  const handleRegister = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus({ loading: true, message: '', type: '' });
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .insert([formData]);
+
+      if (error) throw error;
+
+      setStatus({ loading: false, message: '¡Registro exitoso!', type: 'success' });
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setFormData({ full_name: '', cedula: '', mail: '' });
+        setStatus({ loading: false, message: '', type: '' });
+      }, 2000);
+    } catch (error: any) {
+      setStatus({ loading: false, message: 'Error: ' + error.message, type: 'error' });
+    }
+  };
 
   useEffect(() => {
     // Target date: Dec 12, 2026 (assuming current context or upcoming year)
@@ -34,13 +62,7 @@ export default function Home() {
   return (
     <main className={styles.main}>
       <nav className={styles.nav}>
-        <Image
-          src="/images/cap1.jpeg"
-          alt="Nav Logo"
-          width={100}
-          height={60}
-          className={styles.navLogo}
-        />
+
         <div className={styles.navLinks}>
           <a href="#hero" className={styles.navLink}>Inicio</a>
           <a href="#register" className={styles.navLink}>Registro</a>
@@ -55,14 +77,7 @@ export default function Home() {
       */}
       <section id="hero" className={`${styles.section} ${styles.hero}`}>
         <div className={styles.logoContainer}>
-          <Image
-            src="/images/cap1.jpeg"
-            alt="Warzone COD Mobile Cup Logo"
-            width={800}
-            height={500}
-            className={styles.logo}
-            priority
-          />
+          {/* cap1.png is the background, removing duplicate foreground image */}
         </div>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>INSCRÍBETE DESDE</h1>
@@ -87,35 +102,101 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
 
-      {/* 
-        Section 2: Registration
-        Background: Soldiers/Action scene (cap3.jpeg)
-        Content: Call to action and action buttons
-      */}
-      <section id="register" className={`${styles.section} ${styles.register}`}>
-        <h2 className={styles.registerTitle}>REGÍSTRATE AHORA</h2>
-        <div className={styles.buttonGroup}>
-          <a href="#" className={styles.btn}>REGISTRO</a>
-          <a href="#prizes" className={styles.btn}>PREMIOS</a>
-          <a href="#hero" className={styles.btn}>REGLAS</a>
+        {/* User requested png at the bottom of first image */}
+        <div className={styles.heroFooterImage}>
+          <Image
+            src="/images/fondoa-removebg.png"
+            alt="Fondo Decorativo"
+            width={1200}
+            height={400}
+            className={styles.footerImg}
+          />
         </div>
       </section>
 
       {/* 
+        Section 2: Registration
+        Background: Soldiers/Action scene (cap2.jpeg)
+      */}
+      <section id="register" className={`${styles.section} ${styles.register}`}>
+        <h2 className={styles.registerTitle}>REGÍSTRATE AHORA</h2>
+        <div className={styles.buttonGroup}>
+          <button onClick={() => setIsModalOpen(true)} className={styles.btn}>REGISTRO</button>
+          <a href="#prizes" className={styles.btn}>PREMIOS</a>
+          <a href="#hero" className={styles.btn}>REGLAS</a>
+        </div>
+
+        {/* Modal Registration Form */}
+        {isModalOpen && (
+          <div className={styles.modalOverlay}>
+            <div className={styles.modalContent}>
+              <button className={styles.closeBtn} onClick={() => setIsModalOpen(false)}>X</button>
+
+              <h3 className={styles.modalTitle}>REGISTRO JUGADOR</h3>
+
+              <form onSubmit={handleRegister} className={styles.registerForm}>
+                <div className={styles.inputGroup}>
+                  <label>Nombre Completo</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                    placeholder="Ej. Juan Pérez"
+                  />
+                </div>
+
+                <div className={styles.inputGroup}>
+                  <label>Cédula</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.cedula}
+                    onChange={(e) => setFormData({ ...formData, cedula: e.target.value })}
+                    placeholder="1712345678"
+                  />
+                </div>
+
+                <div className={styles.inputGroup}>
+                  <label>Correo Electrónico</label>
+                  <input
+                    type="email"
+                    required
+                    value={formData.mail}
+                    onChange={(e) => setFormData({ ...formData, mail: e.target.value })}
+                    placeholder="juan@ejemplo.com"
+                  />
+                </div>
+
+                {status.message && (
+                  <p className={status.type === 'error' ? styles.errorMsg : styles.successMsg}>
+                    {status.message}
+                  </p>
+                )}
+
+                <button type="submit" disabled={status.loading} className={styles.submitBtn}>
+                  {status.loading ? 'ENVIANDO...' : 'REGISTRARSE'}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 
         Section 3: Tournament Details
-        Background: Primary Yellow
-        Content: Tournament Poster (cap4.jpeg)
+        Background: Primary Yellow (cap3.jpeg as poster or background)
       */}
       <section id="prizes" className={`${styles.section} ${styles.prizesContainer}`}>
         <Image
-          src="/images/cap4.jpeg"
+          src="/images/cap3.jpeg"
           alt="Call of Duty Mobile Tournament Rewards"
-          width={600}
-          height={1000}
+          width={800}
+          height={1200}
           className={styles.prizesPoster}
         />
+
       </section>
 
       {/* Footer / Extra info */}

@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: cod_tournament_db
+    restart: always
+    environment:
+      POSTGRES_USER: cod_user
+      POSTGRES_PASSWORD: cod_password_random_123
+      POSTGRES_DB: cod_tournaments
+    ports:
+      - "54321:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
