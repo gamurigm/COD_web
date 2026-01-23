@@ -1,23 +1,22 @@
--- Enable UUID extension
-create extension if not exists "uuid-ossp";
-
--- 1. Profiles Table (Administrative Registry)
--- Decoupled from auth.users to allow simple form submission
-create table profiles (
-  id uuid default uuid_generate_v4() primary key,
+-- 1. Crear la tabla (equivalente a notes)
+create table if not exists profiles (
+  id uuid default gen_random_uuid() primary key,
   cedula text,
   full_name text,
   mail text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- RLS: Allow anyone to insert (public registration form)
+-- 2. Habilitar seguridad
 alter table profiles enable row level security;
 
-create policy "Enable insert for all users"
-  on profiles for insert
-  with check ( true );
+-- 3. Políticas de acceso (equivalente al ejemplo de Vercel)
+create policy "public can read profiles"
+on public.profiles
+for select to anon
+using (true);
 
-create policy "Enable read access for all users"
-  on profiles for select
-  using ( true );
+create policy "public can insert profiles"
+on public.profiles
+for insert to anon
+with check (true);
